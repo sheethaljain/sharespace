@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sharespace
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix backend && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DB_NAME
+        value: sharespace_live
+      - key: MONGO_URI
+        sync: false

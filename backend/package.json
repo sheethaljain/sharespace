@@ -1,0 +1,16 @@
+{
+    "name": "sharespace-api",
+    "private": true,
+    "scripts": {
+        "start": "node server.js",
+        "test": "node test.js",
+        "seed": "node seed.js"
+    },
+    "dependencies": {
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "express-rate-limit": "^8.7.6",
+        "mongodb": "^7.10.1",
+        "multer": "^2.5.0"
+    }
+}
