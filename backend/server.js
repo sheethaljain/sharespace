@@ -295,7 +295,24 @@ async function start() {
         console.log("ShareSpace API ready"),
     );
 }
-start().catch(() => {
-    console.error("Startup failed. Check .env, Atlas access and indexes.");
+// Only log fixed messages. Driver errors can contain connection details.
+function startupProblem(error) {
+    if (!process.env.MONGO_URI?.trim()) return "Missing MONGO_URI in Environment.";
+    if (error.name === "MongoParseError" || error.code === "ERR_INVALID_URL")
+        return "Invalid MONGO_URI. Paste only the Atlas URI and encode reserved password characters.";
+    if (error.code === 18 || /bad auth|authentication failed/i.test(error.message))
+        return "Atlas authentication failed. Check the database user and password.";
+    if (error.code === 13 || /not authorized|unauthorized/i.test(error.message))
+        return "Atlas permission denied. Check readWrite on the database selected by DB_NAME.";
+    if ([85, 86, 11000].includes(error.code))
+        return "MongoDB index conflict or duplicate data. Inspect existing indexes and records.";
+    if (["ENOTFOUND", "EAI_AGAIN", "ENODATA"].includes(error.code))
+        return "DNS lookup failed. Check the Atlas cluster hostname.";
+    if (error.name === "MongoServerSelectionError")
+        return "MongoDB server selection failed. Check Atlas IP access for Render outbound ranges, cluster status and network.";
+    return "Unexpected startup failure. Check server configuration.";
+}
+start().catch((error) => {
+    console.error("Startup failed:", startupProblem(error));
     process.exit(1);
 });
